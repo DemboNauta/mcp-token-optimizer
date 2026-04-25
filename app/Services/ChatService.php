@@ -170,6 +170,7 @@ class ChatService
             'cache_read_input_tokens' => is_int($cacheReadTokens) ? $cacheReadTokens : null,
             'cache_write_input_tokens' => is_int($cacheWriteTokens) ? $cacheWriteTokens : null,
             'reasoning_tokens' => is_int($reasoningTokens) ? $reasoningTokens : null,
+            'embedding_tokens' => $selection['embedding_tokens'] ?? null,
             'selected_tools' => array_map('class_basename', $selection['tool_classes']),
             'scored_tools' => array_map(static fn (array $s) => [
                 'tool' => class_basename($s['tool_class']),

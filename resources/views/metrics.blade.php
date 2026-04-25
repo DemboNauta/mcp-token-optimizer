@@ -38,7 +38,8 @@
         Pricing per 1M tokens (USD):
         input <strong>${{ number_format($pricing['input_per_million'], 2) }}</strong> ·
         cached input <strong>${{ number_format($pricing['cached_input_per_million'], 2) }}</strong> ·
-        output <strong>${{ number_format($pricing['output_per_million'], 2) }}</strong>
+        output <strong>${{ number_format($pricing['output_per_million'], 2) }}</strong> ·
+        embeddings <strong>${{ number_format($pricing['embedding_per_million'], 2) }}</strong>
     </p>
 
     <script>
@@ -88,8 +89,12 @@
                     <div class="stat"><div class="label">Avg reasoning</div><div class="value">{{ $vec['avg_reasoning'] !== null ? number_format($vec['avg_reasoning']) : '—' }}</div></div>
                     <div class="stat"><div class="label">Total input tokens</div><div class="value">{{ $vec['total_prompt_tokens'] !== null ? number_format($vec['total_prompt_tokens']) : '—' }}</div></div>
                     <div class="stat"><div class="label">Total output tokens</div><div class="value">{{ $vec['total_completion_tokens'] !== null ? number_format($vec['total_completion_tokens']) : '—' }}</div></div>
+                    <div class="stat"><div class="label">Avg emb tokens</div><div class="value">{{ $vec['avg_embedding_tokens'] !== null ? number_format($vec['avg_embedding_tokens']) : '—' }}</div></div>
+                    <div class="stat"><div class="label">Total emb tokens</div><div class="value">{{ $vec['total_embedding_tokens'] !== null ? number_format($vec['total_embedding_tokens']) : '—' }}</div></div>
                     <div class="stat"><div class="label">Avg cost / turn</div><div class="value">{{ $vec['avg_cost_usd'] !== null ? '$'.number_format($vec['avg_cost_usd'], 6) : '—' }}</div></div>
+                    <div class="stat"><div class="label">Avg emb cost</div><div class="value">{{ $vec['avg_embedding_cost'] !== null ? '$'.number_format($vec['avg_embedding_cost'], 6) : '—' }}</div></div>
                     <div class="stat"><div class="label">Total cost</div><div class="value">{{ $vec['total_cost_usd'] !== null ? '$'.number_format($vec['total_cost_usd'], 4) : '—' }}</div></div>
+                    <div class="stat"><div class="label">Total emb cost</div><div class="value">{{ $vec['total_embedding_cost'] !== null ? '$'.number_format($vec['total_embedding_cost'], 6) : '—' }}</div></div>
                 </div>
             @else
                 <p class="muted">No data yet. Run a chat with <code>mode=vector</code>.</p>
@@ -173,6 +178,7 @@
                 <th>Cache read</th>
                 <th>Cache write</th>
                 <th>Reasoning</th>
+                <th>Emb tok</th>
                 <th>Cost USD</th>
                 <th>Message</th>
             </tr>
@@ -191,11 +197,12 @@
                     <td>{{ $r->cache_read_input_tokens !== null ? number_format($r->cache_read_input_tokens) : '—' }}</td>
                     <td>{{ $r->cache_write_input_tokens !== null ? number_format($r->cache_write_input_tokens) : '—' }}</td>
                     <td>{{ $r->reasoning_tokens !== null ? number_format($r->reasoning_tokens) : '—' }}</td>
+                    <td>{{ $r->embedding_tokens !== null ? number_format($r->embedding_tokens) : '—' }}</td>
                     <td>{{ $r->cost_usd !== null ? '$'.number_format($r->cost_usd, 6) : '—' }}</td>
                     <td style="font-size: 11px;">{{ $r->message_excerpt }}</td>
                 </tr>
             @empty
-                <tr><td colspan="13" class="muted">No turns recorded yet.</td></tr>
+                <tr><td colspan="14" class="muted">No turns recorded yet.</td></tr>
             @endforelse
         </tbody>
     </table>

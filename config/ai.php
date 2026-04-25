@@ -69,6 +69,7 @@ return [
         'input_per_million' => (float) env('CHAT_PRICE_INPUT_PER_MILLION', 0.20),
         'cached_input_per_million' => (float) env('CHAT_PRICE_CACHED_INPUT_PER_MILLION', 0.05),
         'output_per_million' => (float) env('CHAT_PRICE_OUTPUT_PER_MILLION', 0.50),
+        'embedding_per_million' => (float) env('CHAT_PRICE_EMBEDDING_PER_MILLION', 0.02),
     ],
 
     /*

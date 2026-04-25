@@ -885,7 +885,7 @@
             scrollBottom();
         }
 
-        const PRICING = { inputPerMillion: 0.20, cachedPerMillion: 0.05, outputPerMillion: 0.50 };
+        const PRICING = { inputPerMillion: 0.20, cachedPerMillion: 0.05, outputPerMillion: 0.50, embeddingPerMillion: 0.02 };
 
         function computeCost(usage) {
             if (!usage) return null;
@@ -893,7 +893,13 @@
             const completion = usage.completion_tokens ?? 0;
             const cacheRead = usage.cache_read_input_tokens ?? 0;
             const billableInput = Math.max(0, prompt - cacheRead);
-            return (billableInput * PRICING.inputPerMillion + cacheRead * PRICING.cachedPerMillion + completion * PRICING.outputPerMillion) / 1_000_000;
+            
+            let embeddingCost = 0;
+            if (chatMode === 'vector' && usage.embedding_tokens != null) {
+                embeddingCost = (usage.embedding_tokens * PRICING.embeddingPerMillion) / 1_000_000;
+            }
+            
+            return ((billableInput * PRICING.inputPerMillion + cacheRead * PRICING.cachedPerMillion + completion * PRICING.outputPerMillion) / 1_000_000) + embeddingCost;
         }
 
         function renderUsage(usage, latencyMs) {

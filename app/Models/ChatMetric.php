@@ -37,15 +37,24 @@ class ChatMetric extends Model
         $cacheRead = $cacheReadTokens ?? 0;
         $billableInput = max(0, $prompt - $cacheRead);
 
-        return ($billableInput * $inputPrice + $cacheRead * $cachedPrice + $completion * $outputPrice) / 1_000_000;
+        $total = ($billableInput * $inputPrice + $cacheRead * $cachedPrice + $completion * $outputPrice) / 1_000_000;
+        
+        return $total;
     }
 
     public function getCostUsdAttribute(): ?float
     {
-        return self::computeCost(
+        $cost = self::computeCost(
             $this->prompt_tokens,
             $this->completion_tokens,
             $this->cache_read_input_tokens,
         );
+
+        if ($cost !== null && $this->mode === 'vector' && $this->embedding_tokens !== null) {
+            $embeddingPrice = (float) config('ai.pricing.embedding_per_million', 0.02);
+            $cost += ($this->embedding_tokens * $embeddingPrice) / 1_000_000;
+        }
+
+        return $cost;
     }
 }

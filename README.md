@@ -1,65 +1,26 @@
 # Polymarket MCP Server
 
-MCP server built with Laravel that exposes [Polymarket](https://polymarket.com) prediction market data as tools for LLMs. Connect any MCP-compatible AI client to query live market prices, detect arbitrage, and scan for momentum signals.
+Este proyecto expone datos del mercado de predicciones de Polymarket como herramientas para LLMs.
 
-## Tools
+## Tratamiento de Embeddings (Búsqueda Vectorial)
 
-| Tool | Description |
-|---|---|
-| `search-markets-tool` | Search active markets by keyword, category, or minimum volume |
-| `get-market-price-tool` | Real-time YES/NO prices — midpoint, bid, ask, spread |
-| `get-orderbook-tool` | Full order book depth for a token |
-| `find-edges-tool` | Arbitrage scanner: detects UNDERPRICED, OVERPRICED, and WIDE_SPREAD opportunities (fees included) |
-| `get-momentum-tool` | Volume surge and directional signal scanner ranked by composite score |
+En este sistema, **no** utilizamos una base de datos vectorial nativa o externa (como Pinecone, Qdrant o extensiones como `sqlite-vss`). Dado que el volumen de "Tools" (herramientas MCP) es manejable, hemos optado por una solución más ágil, rápida y sin dependencias pesadas basada en **SQLite** y **PHP**.
 
-## Requirements
+### ¿Cómo funciona el RAG / Retriever?
 
-- PHP 8.2+
-- Composer
+1. **Almacenamiento (SQLite):** 
+   Los embeddings de cada herramienta se guardan como un array numérico en una columna JSON de la tabla `mcp_tool_embeddings`. Todo reside en la base de datos local `database/database.sqlite`, gestionada por el modelo `App\Models\McpToolEmbedding`.
 
-## Installation
+2. **Recuperación total en Memoria:** 
+   Cuando se hace una pregunta al Agente (modo RAG), la aplicación hace un select para obtener **todos** los embeddings guardados en la tabla (`McpToolEmbedding::query()->get()`).
 
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-```
+3. **Generación del Vector de la Consulta:** 
+   La aplicación utiliza la API (por defecto OpenAI) para transformar la pregunta del usuario en su respectivo **vector** (matriz de dimensiones).
 
-## Run
+4. **Cálculo de Similitud en PHP:** 
+   En lugar de delegar la búsqueda vectorial a la base de datos, el servicio `app/Services/ToolRetriever.php` ejecuta una función de **Similitud del Coseno** (`cosine`) escrita de forma nativa en PHP. Compara el vector de la pregunta contra cada uno de los vectores de las tools recuperadas en el paso 2.
 
-```bash
-php artisan serve --port=8001
-```
+5. **Ranking y Selección:** 
+   Los resultados se ordenan del más alto al más bajo y se seleccionan únicamente las herramientas en el Top `K` (por ejemplo las 4 mejores) configurado en la aplicación, inyectándolas en el prompt final del LLM.
 
-MCP endpoint: `http://localhost:8001/mcp`
-
-## Connect to Claude Desktop
-
-Add to your `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "polymarket": {
-      "url": "http://localhost:8001/mcp"
-    }
-  }
-}
-```
-
-Then ask Claude things like:
-- *"Are there any markets about TSMC?"*
-- *"What's the current price on the Bitcoin ETF market?"*
-- *"Find arbitrage opportunities on Polymarket"*
-- *"Which prediction markets are surging in volume right now?"*
-
-## Data sources
-
-All data is live and read-only — no API key required.
-
-- **Gamma API** (`gamma-api.polymarket.com`) — market metadata, search, volumes
-- **CLOB API** (`clob.polymarket.com`) — real-time prices and order books
-
-## License
-
-MIT
+Este enfoque permite mantener la infraestructura extremadamente sencilla de desplegar (solo requiere PHP y SQLite) ofreciendo resultados inmediatos (en el orden de los milisegundos) para la cantidad de herramientas con las que trabaja este servidor.

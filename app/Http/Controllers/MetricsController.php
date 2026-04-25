@@ -47,9 +47,11 @@ class MetricsController extends Controller
             ->selectRaw('AVG(cache_read_input_tokens) as avg_cache_read')
             ->selectRaw('AVG(cache_write_input_tokens) as avg_cache_write')
             ->selectRaw('AVG(reasoning_tokens) as avg_reasoning')
+            ->selectRaw('AVG(embedding_tokens) as avg_embedding_tokens')
             ->selectRaw('SUM(prompt_tokens) as total_prompt_tokens')
             ->selectRaw('SUM(completion_tokens) as total_completion_tokens')
             ->selectRaw('SUM(cache_read_input_tokens) as total_cache_read')
+            ->selectRaw('SUM(embedding_tokens) as total_embedding_tokens')
             ->groupBy('mode')
             ->get()
             ->keyBy('mode')
@@ -60,7 +62,15 @@ class MetricsController extends Controller
                     (int) ($m->total_cache_read ?? 0),
                 );
 
+                $embeddingTotalCost = 0.0;
+                if ($totalCost !== null && $m->mode === 'vector' && $m->total_embedding_tokens) {
+                    $embeddingPrice = (float) config('ai.pricing.embedding_per_million', 0.02);
+                    $embeddingTotalCost = ($m->total_embedding_tokens * $embeddingPrice) / 1_000_000;
+                    $totalCost += $embeddingTotalCost;
+                }
+
                 $avgCost = $m->turns > 0 && $totalCost !== null ? $totalCost / (int) $m->turns : null;
+                $avgEmbeddingCost = $m->turns > 0 && $m->mode === 'vector' ? $embeddingTotalCost / (int) $m->turns : null;
 
                 return [
                     'turns' => (int) $m->turns,
@@ -73,10 +83,14 @@ class MetricsController extends Controller
                     'avg_cache_read' => $m->avg_cache_read !== null ? (int) round((float) $m->avg_cache_read) : null,
                     'avg_cache_write' => $m->avg_cache_write !== null ? (int) round((float) $m->avg_cache_write) : null,
                     'avg_reasoning' => $m->avg_reasoning !== null ? (int) round((float) $m->avg_reasoning) : null,
+                    'avg_embedding_tokens' => $m->avg_embedding_tokens !== null ? (int) round((float) $m->avg_embedding_tokens) : null,
                     'total_prompt_tokens' => $m->total_prompt_tokens !== null ? (int) $m->total_prompt_tokens : null,
                     'total_completion_tokens' => $m->total_completion_tokens !== null ? (int) $m->total_completion_tokens : null,
+                    'total_embedding_tokens' => $m->total_embedding_tokens !== null ? (int) $m->total_embedding_tokens : null,
                     'avg_cost_usd' => $avgCost,
                     'total_cost_usd' => $totalCost,
+                    'avg_embedding_cost' => $avgEmbeddingCost,
+                    'total_embedding_cost' => $embeddingTotalCost > 0 ? $embeddingTotalCost : null,
                 ];
             })
             ->all();
@@ -94,6 +108,7 @@ class MetricsController extends Controller
                 'input_per_million' => (float) config('ai.pricing.input_per_million'),
                 'cached_input_per_million' => (float) config('ai.pricing.cached_input_per_million'),
                 'output_per_million' => (float) config('ai.pricing.output_per_million'),
+                'embedding_per_million' => (float) config('ai.pricing.embedding_per_million'),
             ],
         ];
     }

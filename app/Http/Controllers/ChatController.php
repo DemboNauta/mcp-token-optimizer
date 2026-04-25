@@ -157,6 +157,7 @@ class ChatController extends Controller
                 'cache_read_input_tokens' => $usage->cacheReadInputTokens,
                 'cache_write_input_tokens' => $usage->cacheWriteInputTokens,
                 'reasoning_tokens' => $usage->reasoningTokens,
+                'embedding_tokens' => $selection['embedding_tokens'] ?? null,
             ] : null;
 
             $emit('usage', ['usage' => $usagePayload]);

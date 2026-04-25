@@ -29,6 +29,7 @@ class ToolRetriever
                 'tool_classes' => $this->fallback($core, $allKnown),
                 'scored' => [],
                 'embedded_query' => false,
+                'embedding_tokens' => 0,
             ];
         }
 
@@ -65,6 +66,7 @@ class ToolRetriever
             'tool_classes' => $merged,
             'scored' => $scored,
             'embedded_query' => true,
+            'embedding_tokens' => $response->tokens,
         ];
     }
 
