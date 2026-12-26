@@ -6,7 +6,7 @@ Laravel MCP server that exposes Polymarket prediction market data as tools for L
 
 ## Stack
 
-- **Laravel 12** + **PHP 8.4**
+- **Laravel 13** + **PHP 8.4**
 - **`laravel/mcp`** ^0.6.7 — official Laravel MCP package
 - Transport: **Streamable HTTP** on `POST /mcp`
 - No auth (public read-only data from Polymarket APIs)
@@ -36,6 +36,11 @@ MCP endpoint: `http://localhost:8001/mcp`
 | `GetOrderbookTool` | `get-orderbook-tool` | Full order book depth | CLOB |
 | `FindEdgesTool` | `find-edges-tool` | Arbitrage detection: UNDERPRICED / OVERPRICED / WIDE_SPREAD | Gamma + CLOB |
 | `GetMomentumTool` | `get-momentum-tool` | Volume surge and directional signal scanner | Gamma |
+| `SearchEventsTool` | `search-events-tool` | Search grouped multi-outcome events | Gamma |
+| `GetLivePriceTool` | `get-live-price-tool` | Spot price of crypto, stocks and commodities | Binance + Yahoo Finance |
+| `ConvertCurrencyTool` | `convert-currency-tool` | Currency conversion with ECB rates | Frankfurter |
+
+`app/Mcp/Tools/Fake/` holds stub tools with canned responses that inflate the catalog for the retrieval comparison.
 
 ## External APIs (no auth required)
 
