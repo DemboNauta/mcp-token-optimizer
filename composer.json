@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "dembonauta/mcp-token-optimizer",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Polymarket MCP server that uses embeddings to expose only the relevant tools to the LLM and measures the token savings.",
+    "keywords": ["mcp", "laravel", "embeddings", "rag", "polymarket", "llm"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
