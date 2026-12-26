@@ -10,6 +10,7 @@ use App\Services\ToolRetriever;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Ai\Embeddings;
 use Laravel\Ai\Responses\Data\Meta;
+use Laravel\Ai\Responses\Data\Usage;
 use Laravel\Ai\Responses\EmbeddingsResponse;
 use Tests\TestCase;
 
@@ -72,6 +73,7 @@ class ToolRetrievalTest extends TestCase
             count($result['tool_classes']),
         );
         $this->assertTrue($result['embedded_query']);
+        $this->assertSame(7, $result['embedding_tokens']);
     }
 
     public function test_retriever_falls_back_when_index_empty(): void
@@ -89,6 +91,6 @@ class ToolRetrievalTest extends TestCase
             range(1, $count)
         );
 
-        return new EmbeddingsResponse($vectors, 0, new Meta(provider: 'fake', model: 'fake-model'));
+        return new EmbeddingsResponse($vectors, new Usage(7), new Meta(provider: 'fake', model: 'fake-model'));
     }
 }

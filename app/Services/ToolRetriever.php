@@ -66,7 +66,7 @@ class ToolRetriever
             'tool_classes' => $merged,
             'scored' => $scored,
             'embedded_query' => true,
-            'embedding_tokens' => $response->tokens,
+            'embedding_tokens' => $response->usage->inputTokens,
         ];
     }
 

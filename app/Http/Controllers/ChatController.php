@@ -152,8 +152,8 @@ class ChatController extends Controller
             $latencyMs = (int) round((microtime(true) - $start) * 1000);
             $usage = $streamResponse->usage;
             $usagePayload = $usage ? [
-                'prompt_tokens' => $usage->promptTokens,
-                'completion_tokens' => $usage->completionTokens,
+                'prompt_tokens' => $usage->inputTokens,
+                'completion_tokens' => $usage->outputTokens,
                 'cache_read_input_tokens' => $usage->cacheReadInputTokens,
                 'cache_write_input_tokens' => $usage->cacheWriteInputTokens,
                 'reasoning_tokens' => $usage->reasoningTokens,

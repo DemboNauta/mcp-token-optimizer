@@ -7,7 +7,7 @@ Laravel MCP server that exposes Polymarket prediction market data as tools for L
 ## Stack
 
 - **Laravel 13** + **PHP 8.4**
-- **`laravel/mcp`** ^0.6.7 — official Laravel MCP package
+- **`laravel/mcp`** ^1.4 — official Laravel MCP package
 - Transport: **Streamable HTTP** on `POST /mcp`
 - No auth (public read-only data from Polymarket APIs)
 
@@ -96,9 +96,9 @@ The Laravel Boost guidelines are specifically curated by Laravel maintainers for
 This application is a Laravel application and its main Laravel ecosystems package & versions are below. You are an expert with them all. Ensure you abide by these specific packages & versions.
 
 - php - 8.4
-- laravel/ai (AI) - v0
+- laravel/ai (AI) - v1
 - laravel/framework (LARAVEL) - v13
-- laravel/mcp (MCP) - v0
+- laravel/mcp (MCP) - v1
 - laravel/prompts (PROMPTS) - v0
 - laravel/boost (BOOST) - v2
 - laravel/pail (PAIL) - v1

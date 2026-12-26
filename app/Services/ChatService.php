@@ -152,8 +152,8 @@ class ChatService
             $usage = $usage->usage;
         }
 
-        $promptTokens = is_object($usage) ? ($usage->promptTokens ?? null) : null;
-        $completionTokens = is_object($usage) ? ($usage->completionTokens ?? null) : null;
+        $promptTokens = is_object($usage) ? ($usage->inputTokens ?? null) : null;
+        $completionTokens = is_object($usage) ? ($usage->outputTokens ?? null) : null;
         $cacheReadTokens = is_object($usage) ? ($usage->cacheReadInputTokens ?? null) : null;
         $cacheWriteTokens = is_object($usage) ? ($usage->cacheWriteInputTokens ?? null) : null;
         $reasoningTokens = is_object($usage) ? ($usage->reasoningTokens ?? null) : null;
